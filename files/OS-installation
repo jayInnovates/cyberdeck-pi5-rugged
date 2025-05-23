@@ -1,0 +1,70 @@
+# 🧠 CyberDeck Pi5 — Raspberry Pi OS Installation Guide
+
+This guide will walk you through installing Raspberry Pi OS on your CyberDeck Pi5 from scratch, making it ready for your OLED monitor, networking tools, and custom scripts.
+
+---
+
+## 🖥️ What You’ll Need
+
+- Raspberry Pi 5 board
+- MicroSD card (16GB or more, Class 10 or better)
+- Raspberry Pi 27W USB-C Power Supply
+- Micro-HDMI cable and monitor (for initial setup)
+- USB keyboard and mouse
+- Optional: Raspberry Pi touch display
+- Internet access (Wi-Fi or Ethernet)
+- A separate computer for flashing the OS
+
+---
+
+## 🧰 Step 1: Download Raspberry Pi Imager
+
+Get the official tool here:
+
+📥 [https://www.raspberrypi.com/software/](https://www.raspberrypi.com/software/)
+
+Install the tool on your PC or Mac.
+
+---
+
+## 🧾 Step 2: Flash Raspberry Pi OS
+
+1. Open **Raspberry Pi Imager**.
+2. Click **“Choose OS”** → Select **“Raspberry Pi OS (32-bit)”** or **“Lite”** if you want terminal-only.
+3. Click **“Choose Storage”** → select your MicroSD card.
+4. Click the ⚙️ **settings icon** (before hitting “Write”):
+    - Set a hostname (e.g., `cyberdeck`)
+    - Enable SSH
+    - Configure Wi-Fi (SSID + password)
+    - Set locale (timezone, keyboard layout)
+5. Click **“Write”** → wait for flashing to complete.
+6. Insert the MicroSD into your Raspberry Pi 5.
+
+---
+
+## ⚙️ Step 3: First Boot & Updates
+
+1. Connect your Pi to a monitor, keyboard, and power.
+2. On boot, log in:
+   - **Username**: `pi`
+   - **Password**: what you set in Imager
+3. Open Terminal and run:
+```bash
+sudo apt update && sudo apt full-upgrade -y
+sudo reboot
+🌐 Step 4: Verify Internet & SSH
+
+If headless:
+
+SSH into your Pi (get IP via router):
+ssh pi@<your_pi_ip>
+📁 Step 5: File System Config (Optional)
+
+Expand filesystem if needed:
+
+sudo raspi-config
+# Choose "Advanced Options" → "Expand Filesystem"
+🧪 Step 6: Enable I2C for OLED (Important!)
+
+sudo raspi-config
+# Interface Options → I2C → Enable → Reboot
