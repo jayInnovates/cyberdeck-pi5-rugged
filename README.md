@@ -17,7 +17,9 @@ A minimalist, portable command station built using Raspberry Pi 5 and a rugged c
 - Compact design
 
 ## 🛠️ Setup
-See [docs/installation.md](docs/installation.md)
+1. [Raspberry Pi OS installation](files/OS-installation.md)
+2. [OLED system monitor setup](files/Oled-installation.md)
+3. OLED script: [files/oled_display.py](files/oled_display.py)
 
 ## 📸 Images
 ![img1](images/img1.jpeg)

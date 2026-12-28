@@ -10,91 +10,90 @@ This guide walks you through installing all necessary software and libraries to 
 sudo raspi-config
 # Navigate to: Interface Options → I2C → Yes
 sudo reboot
-📦 Step 2: Update and Install Dependencies
+```
 
+---
+
+## 📦 Step 2: Update and Install Dependencies
+
+```bash
 sudo apt update && sudo apt upgrade -y
-sudo apt install python3-pip python3-pil python3-smbus i2c-tools -y
-📚 Step 3: Install Required Python Libraries
+sudo apt install python3-pip python3-venv python3-pil python3-smbus i2c-tools -y
+```
 
-pip3 install adafruit-circuitpython-ssd1306 psutil pillow
-🔍 Step 4: (Optional) Confirm OLED Connection
+---
 
+## 📚 Step 3: Install Required Python Libraries
+
+Raspberry Pi OS Bookworm and later blocks `pip install` outside a virtual environment, so create one first:
+
+```bash
+cd ~
+python3 -m venv env --system-site-packages
+source env/bin/activate
+pip install adafruit-blinka adafruit-circuitpython-ssd1306 psutil pillow
+```
+
+Run `source ~/env/bin/activate` again in every new terminal before running the script.
+
+---
+
+## 🔍 Step 4: (Optional) Confirm OLED Connection
+
+```bash
 i2cdetect -y 1
 # Should show device address like 3c if OLED is connected
-💾 Step 5: Create and Save the Python Script
+```
 
-Create the script file:
+---
 
-nano oled_monitor.py
-Paste the following:
+## 💾 Step 5: Get the Script
 
-import board
-import busio
-import adafruit_ssd1306
-import socket
-import psutil
-import time
-from PIL import Image, ImageDraw, ImageFont
+The script is in this repository at [`files/oled_display.py`](oled_display.py). Copy it to your Pi's home folder, for example:
 
-# I2C setup
-i2c = busio.I2C(board.SCL, board.SDA)
+```bash
+git clone https://github.com/jayInnovates/cyberdeck-pi5-rugged.git
+cp cyberdeck-pi5-rugged/files/oled_display.py ~/oled_display.py
+```
 
-# OLED display setup (128x64)
-oled = adafruit_ssd1306.SSD1306_I2C(128, 64, i2c)
+It reads the IP address, CPU load, RAM use and CPU temperature, and refreshes the 128×64 OLED every 2 seconds.
 
-# Clear display
-oled.fill(0)
-oled.show()
+---
 
-# Image setup
-image = Image.new("1", (oled.width, oled.height))
-draw = ImageDraw.Draw(image)
+## 🚀 Step 6: Run the Script
 
-# Font
-font = ImageFont.load_default()
+```bash
+source ~/env/bin/activate
+python oled_display.py
+```
 
-def get_ip_address():
-    try:
-        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        s.connect(("8.8.8.8", 80))
-        ip = s.getsockname()[0]
-        s.close()
-    except:
-        ip = "No IP"
-    return ip
+---
 
-def get_cpu_temp():
-    try:
-        with open("/sys/class/thermal/thermal_zone0/temp", "r") as f:
-            temp = f.read()
-        return round(int(temp) / 1000, 1)
-    except:
-        return 0
+## 🔁 Step 7 (Optional): Start the Monitor at Boot
 
-while True:
-    # Clear screen
-    draw.rectangle((0, 0, oled.width, oled.height), outline=0, fill=0)
+Create a systemd service, replacing `<user>` with your username:
 
-    # Fetch system info
-    ip = get_ip_address()
-    cpu = psutil.cpu_percent()
-    ram = psutil.virtual_memory().percent
-    temp = get_cpu_temp()
+```bash
+sudo nano /etc/systemd/system/oled-monitor.service
+```
 
-    # Draw text
-    draw.text((0, 0), f"IP: {ip}", font=font, fill=255)
-    draw.text((0, 16), f"CPU: {cpu}%", font=font, fill=255)
-    draw.text((0, 32), f"RAM: {ram}%", font=font, fill=255)
-    draw.text((0, 48), f"TEMP: {temp}C", font=font, fill=255)
+```ini
+[Unit]
+Description=Cyberdeck OLED system monitor
+After=network-online.target
 
-    # Display image
-    oled.image(image)
-    oled.show()
+[Service]
+User=<user>
+ExecStart=/home/<user>/env/bin/python /home/<user>/oled_display.py
+Restart=on-failure
 
-    time.sleep(2)
-Save and exit:
+[Install]
+WantedBy=multi-user.target
+```
 
-Ctrl + O → Enter → Ctrl + X
-🚀 Step 6: Run the Script
+Then enable and start it:
 
-python3 oled_monitor.py
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now oled-monitor.service
+```
